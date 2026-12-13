@@ -1,5 +1,5 @@
 {
- "manifest_version":3,"name":"Privora","version":"0.1.0",
+ "manifest_version":3,"name":"Privora","version":"0.1.1",
  "description":"Review sensitive information before sending text to AI chatbots.",
  "permissions":["storage","activeTab"],
  "background":{"service_worker":"worker.js"},

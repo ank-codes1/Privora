@@ -4,7 +4,7 @@
 
 ## Try it in two minutes
 
-1. [Download the source ZIP](https://github.com/ank-codes1/Privora/archive/5ef905a29a9ac939c32cc9a62fc9b60379116004.zip) and extract it.
+1. [Download the source ZIP](https://github.com/ank-codes1/Privora/archive/refs/heads/build/privora.zip) and extract it.
 2. Open **index.html** in Chrome to run the interactive website. No build, login or API key is required.
 3. For the extension, open **chrome://extensions**, enable Developer mode, choose **Load unpacked** and select the extracted **extension** folder containing manifest.json. Keep that folder in place.
 4. Reload a supported chat page. Type `Email me at alex@example.org` in a new draft. Check for a warning, select **Redact & review** and verify the replacement before sending. Use synthetic examples only.

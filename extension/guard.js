@@ -1,13 +1,19 @@
 (()=>{
 const P=Privora, host=location.hostname
 const [platform,composer,send]=({
- 'chatgpt.com':['ChatGPT','#prompt-textarea','[data-testid="send-button"]'],
+ 'chatgpt.com':['ChatGPT','#prompt-textarea,textarea[name="prompt-textarea"],[data-testid="composer-text-input"],form [contenteditable="true"].ProseMirror,[data-testid*="composer"] [contenteditable="true"],[data-testid*="composer"] textarea,form textarea[placeholder*="Ask anything" i]','[data-testid="send-button"]'],
  'gemini.google.com':['Gemini','rich-textarea [contenteditable=true],.ql-editor[contenteditable=true]','.send-button'],
  'claude.ai':['Claude','div.ProseMirror[contenteditable=true],[data-testid="chat-input"]','[data-testid="send-button"]'],
  'copilot.microsoft.com':['Copilot','textarea#userInput,textarea[data-testid="composer-input"]','[data-testid="submit-button"]']
 })[host]||['Perplexity','#ask-input,textarea[placeholder*="Ask"]','button[aria-label*="Submit"]']
 const button=send+',button[aria-label^="Send" i],button[aria-label^="Submit" i]'
-const editor=()=>[...document.querySelectorAll(composer)].find(e=>e.getClientRects().length)
+function editor(){
+ const candidates=[...document.querySelectorAll(composer)].filter(e=>
+   (e instanceof HTMLTextAreaElement||e.isContentEditable)&&e.getClientRects().length&&
+   !e.disabled&&!e.readOnly&&e.getAttribute?.('aria-hidden')!=='true')
+ return candidates.find(e=>e===document.activeElement||e.contains(document.activeElement))||
+   candidates.find(e=>e.isContentEditable)||candidates[0]
+}
 const read=e=>e instanceof HTMLTextAreaElement?e.value:e.innerText
 let cfg=P.defaults,state,path,box,timer,approved,expires,lastAttempt
 function clear(){
@@ -36,7 +42,9 @@ chrome.storage.onChanged.addListener((x,area)=>{if(area==='local'&&x.settings)co
 chrome.runtime.onMessage.addListener((m,_,reply)=>{
  resetIfNeeded()
  if(m.clear){clear();log('Session cleared')}
- reply({...state,ready:!!editor()})
+ const e=editor()
+ const snapshot=e&&active()?inspect(read(e)):null
+ reply({...state,ready:!!e,live:cfg.live,enabled:active(),matches:snapshot?.hits.length,threshold:cfg.threshold,score:snapshot?.risk.score})
 })
 function log(event){
  if(cfg.history){
@@ -142,7 +150,8 @@ function showRetry(e,text){
  setTimeout(()=>{if(approved===current)approved=null},5000)
  }
 }
-window.addEventListener('input',ev=>{
+function schedule(ev){
+ if(!active())return
  const e=editor()
  if(!e||!(e===ev.target||e.contains(ev.target)))return
  approved=null
@@ -153,7 +162,11 @@ window.addEventListener('input',ev=>{
  if(e!==editor()||!active())return
  const text=read(e),{hits,risk}=inspect(text)
  if(hits.length&&risk.score>=cfg.threshold)show(e,text,hits,risk,false)
- },400)
+ },300)
+}
+for(const type of ['input','paste','compositionend','keyup'])window.addEventListener(type,ev=>{
+ if(type==='keyup'&&['Enter','Tab','Escape'].includes(ev.key))return
+ schedule(ev)
 },true)
 function intercept(ev){
  if(!active()||ev.isComposing||ev.defaultPrevented)return

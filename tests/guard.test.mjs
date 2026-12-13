@@ -48,7 +48,7 @@ async function harness(host,settings={}){
  }
  const editor=new Area(),button=new Element('button')
  editor.value='private@example.org'
- const context={Privora:P,location:{hostname:host,href:'https://'+host+'/chat/1'},window:{addEventListener:(k,f)=>events[k]=f},document:{querySelectorAll:()=>[editor],documentElement:new Element(),createElement:k=>new Element(k),querySelector:()=>button},HTMLTextAreaElement:Area,Event:class{},setInterval(){},setTimeout(){},clearTimeout(){},chrome:{runtime:{onMessage:{addListener:f=>listener=f},sendMessage:async m=>{messages.push(m)}},storage:{local:{get:async()=>({settings})},onChanged:{addListener:f=>configure=f}}}}
+ const context={Privora:P,location:{hostname:host,href:'https://'+host+'/chat/1'},window:{addEventListener:(k,f)=>events[k]=f},document:{querySelectorAll:()=>[editor],documentElement:new Element(),createElement:k=>new Element(k),querySelector:()=>button},HTMLTextAreaElement:Area,Event:class{},setInterval(){},setTimeout(fn,ms){if(ms===300)fn()},clearTimeout(){},chrome:{runtime:{onMessage:{addListener:f=>listener=f},sendMessage:async m=>{messages.push(m)}},storage:{local:{get:async()=>({settings})},onChanged:{addListener:f=>configure=f}}}}
  vm.runInNewContext(code,context)
  await new Promise(r=>setImmediate(r))
  function fire(type='keydown',extra={}){
@@ -110,4 +110,25 @@ test('every local website resource, section and script hook exists',()=>{
  else if(!path.startsWith('https:'))assert.ok(readFileSync(path).length)
  }
  for(const [,id] of readFileSync('site.js','utf8').matchAll(/\$\('([^']+)'\)/g))assert.ok(html.includes('id="'+id+'"'),id)
+})
+test('draft alerts before sending including paste and editor replacement',async()=>{
+ const h=await harness('chatgpt.com')
+ const doc=h.context.document
+ const visible=h.editor
+ const hidden=new visible.constructor()
+ hidden.value=''
+ doc.querySelectorAll=selector=>{
+ assert.ok(selector.includes('ProseMirror'))
+ return [hidden,visible]
+ }
+ doc.activeElement=visible
+ assert.equal(h.state().matches,1)
+ h.fire('paste')
+ h.action('Redact & review')
+ assert.equal(visible.value,'[EMAIL]')
+ visible.value='demo@example.org'
+ h.fire('input')
+ h.action('Cancel')
+ assert.equal(h.state().analyzed,0)
+ assert.equal(h.state().matches,1)
 })

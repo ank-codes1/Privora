@@ -9,6 +9,7 @@
  async function refresh(){
  const s=await ask({})||{}
  $('status').textContent=s.platform?s.platform+' · '+(s.ready?'Composer found':'No composer found')+' · experimental adapter':'Open a supported chat and reload it to activate Privora.'
+ if(s.ready)$('status').textContent+=' · '+(!s.enabled?'Protection disabled':!s.live?'Draft alerts off':s.matches+' matches in current draft'+(s.matches&&s.score<s.threshold?' (below threshold)':''))
  $('level').textContent=!cfg.on||cfg.sites.includes(s.host)?'Protection off':cfg.echo?'Exposure · '+P.risk(Object.keys(s.counts||{})).label:cfg.mode+' mode · Echo off'
  $('stats').textContent=(s.analyzed||0)+' analyzed · '+(s.warnings||0)+' warnings · '+(s.redactions||0)+' redactions'
  drawGraph($('graph'),s.counts||{})
