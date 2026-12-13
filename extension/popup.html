@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Privora | Local dashboard</title><link rel="stylesheet" href="theme.css">
+<body class="popup"><header class="brand">⛨ PRIVORA</header><p id="status"></p>
+<nav><button>Overview</button><button>Exposure</button><button>Activity</button><button>Settings</button></nav>
+<main><section><h2 id="level"></h2><div id="toggle"></div><article id="stats"></article><p>Counts reflect send attempts, including blocked attempts. Review drafts before sending.</p><button class="primary" id="open">Open dashboard ↗</button></section>
+<section hidden><h2>Conversation exposure</h2><div id="graph"></div><div id="methods"></div><p>Heuristic only. Removing a category here cannot undo an earlier disclosure.</p></section>
+<section hidden><h2>Session timeline</h2><div id="events"></div></section>
+<section hidden><h2>Preferences</h2><p>Changes reset session metadata. Echo links category counts across attempted sends in this conversation. History keeps event labels and times in memory.</p><form id="prefs"></form><button id="reset">Reset settings</button></section></main>
+<hr><button id="clear">Clear session</button> <button id="wipe">Clear all data</button><p role="status" id="feedback"></p>
+<script src="engine.js"></script><script src="graph.js"></script><script src="popup.js"></script></body></html>
