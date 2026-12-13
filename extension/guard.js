@@ -9,10 +9,12 @@ const [platform,composer,send]=({
 const button=send+',button[aria-label^="Send" i],button[aria-label^="Submit" i]'
 const editor=()=>[...document.querySelectorAll(composer)].find(e=>e.getClientRects().length)
 const read=e=>e instanceof HTMLTextAreaElement?e.value:e.innerText
-let cfg=P.defaults,state,path,box,timer,approved,expires
+let cfg=P.defaults,state,path,box,timer,approved,expires,lastAttempt
 function clear(){
+ clearTimeout(timer)
  clearTimeout(expires)
  path=location.href
+ lastAttempt=null
  state={platform,host,counts:{},events:[],analyzed:0,warnings:0,redactions:0}
  approved=null
  close()
@@ -33,7 +35,7 @@ chrome.storage.local.get('settings').then(x=>configure(x.settings))
 chrome.storage.onChanged.addListener((x,area)=>{if(area==='local'&&x.settings)configure(x.settings.newValue)})
 chrome.runtime.onMessage.addListener((m,_,reply)=>{
  resetIfNeeded()
- if(m.clear)clear()
+ if(m.clear){clear();log('Session cleared')}
  reply({...state,ready:!!editor()})
 })
 function log(event){
@@ -53,6 +55,10 @@ function record(hits){
  }
  const now=P.risk(Object.keys(state.counts))
  if(old.score!==now.score)log('Exposure changed • '+now.label)
+}
+function startExpiry(){
+ clearTimeout(expires)
+ expires=setTimeout(clear,cfg.minutes*60000)
 }
 function active(){return cfg.on&&!cfg.sites.includes(host)}
 function inspect(text){
@@ -112,23 +118,29 @@ function show(e,text,hits,risk,blocking){
  action('Redact & review',()=>{
  const safe=preview.textContent
  close()
- if(replace(e,safe)){state.redactions++;log('Redaction confirmed')}
+ if(replace(e,safe)){startExpiry();state.redactions++;log('Redaction confirmed')}
  else alert('Privora could not verify the edit. Review the draft before sending.')
  })
  action('Edit',()=>{close();e.focus()})
  if(blocking&&cfg.mode!=='Strict')action('Send anyway',()=>{
  close()
- approved={e,text,until:Date.now()+5000}
  e.focus()
- const b=document.querySelector(button)
- if(b&&!b.disabled)b.click()
+ const b=(e.closest?.('form')?.querySelector(button))||document.querySelector(button)
+ if(b&&!b.disabled){
+ approved={e,text,until:Date.now()+5000}
+ try{b.click()}finally{approved=null}
+ }
  else {approved=null;showRetry(e,text)}
  })
  action('Cancel',close)
  if(blocking)panel.querySelector('button').focus()
 }
 function showRetry(e,text){
- if(confirm('No send button found. Allow this exact draft through on your next send within 5 seconds?'))approved={e,text,until:Date.now()+5000}
+ if(confirm('No send button found. Allow this exact draft through on your next send within 5 seconds?')){
+ approved={e,text,until:Date.now()+5000}
+ const current=approved
+ setTimeout(()=>{if(approved===current)approved=null},5000)
+ }
 }
 window.addEventListener('input',ev=>{
  const e=editor()
@@ -149,18 +161,19 @@ function intercept(ev){
  if(!e)return
  if(ev.type==='keydown'&&(ev.key!=='Enter'||ev.shiftKey||!e.contains(ev.target)))return
  if(ev.type==='click'&&!ev.target.closest?.(button))return
+ if(ev.type==='click'&&e.form&&ev.target.closest('form')&&ev.target.closest('form')!==e.form)return
  if(ev.type==='submit'&&!ev.target.contains(e))return
  resetIfNeeded()
  clearTimeout(timer)
  const text=read(e)
  if(!text.trim())return
+ if(lastAttempt?.e===e&&lastAttempt.text===text&&lastAttempt.type!==ev.type)return
  if(approved?.e===e&&approved.text===text&&approved.until>Date.now()){
  if(!approved.used){record(inspect(text).hits);approved.used=true;setTimeout(()=>approved=null,0)}
  return
  }
  const {hits,risk}=inspect(text)
- clearTimeout(expires)
- expires=setTimeout(clear,cfg.minutes*60000)
+ startExpiry()
  state.analyzed++
  log('Message analyzed')
  const warn=hits.length&&(cfg.mode==='Strict'||risk.score>=cfg.threshold)
@@ -175,6 +188,8 @@ function intercept(ev){
  }
  show(e,text,hits,risk,false)
  }else close()
+ lastAttempt={e,text,type:ev.type}
+ setTimeout(()=>lastAttempt=null,0)
  record(hits)
 }
 for(const event of ['click','keydown','submit'])window.addEventListener(event,intercept,true)

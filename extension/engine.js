@@ -11,7 +11,7 @@ globalThis.Privora = (() => {
     return r===1
   }
   const patterns = [
-    ['Email',/[\p{L}\d._%+-]+@[\p{L}\d.-]+\.[\p{L}]{2,}/gu,'Address with a domain suffix'],
+    ['Email',/(?<![\p{L}\d._%+-])[\p{L}\d._%+-]+@[\p{L}\d.-]+\.[\p{L}]{2,}/gu,'Address with a domain suffix'],
     ['IP',/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,'IPv4 octets',s=>s.split('.').every(x=>+x<256)],
     ['Card',/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g,'Payment number shape',s=>luhn(s.replace(/\D/g,''))],
     ['IBAN',/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,30}\b/g,'International account structure',s=>iban(s.replaceAll(' ',''))],
@@ -41,10 +41,13 @@ globalThis.Privora = (() => {
     }
     for(const [k,re,why,test] of patterns)for(const m of text.matchAll(re)){
       if(mode!=='regex'&&test&&!test(m[0]))continue
+      if(k==='Phone'&&mode==='context'&&/(?:order|invoice|tracking) (?:number|id)[: ]*$/i.test(text.slice(Math.max(0,m.index-32),m.index)))continue
       add(k,m.index,m[0],mode!=='regex'&&test?'Validated':'Pattern',why)
     }
     if(mode==='context')for(const [k,re] of contexts)for(const m of text.matchAll(re)){
       const v=m[1]
+      if(k==='Credential'&&/^(?:reset|manager|security|policy|requirements|tips|strength|protection)\b/i.test(v)&&!/[=:]|\bis\b/i.test(m[0].slice(0,-v.length)))continue
+      if(k==='School'&&/^(closed|open|cancelled|online)\b/i.test(v))continue
       if(/^\s*(?:is|example|unknown|none|what|not|forgotten|important|safe|private|protected|reset)\s*$/i.test(v))continue
       add(k,m.index+m[0].length-v.length,v,'Context','Disclosure cue before a possible '+k.toLowerCase())
     }
