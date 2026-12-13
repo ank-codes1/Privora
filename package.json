@@ -1,0 +1,4 @@
+{
+ "name":"privora","private":true,"version":"0.1.1",
+ "scripts":{"test":"node --test tests/*.test.mjs","benchmark":"node research/run.mjs","start":"python3 -m http.server 8080 --bind 127.0.0.1","build":"python3 build.py"}
+}

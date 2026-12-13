@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Privora checks AI chat drafts locally for personal information. Try the scanner and explore the research.">
+<title>Privora · Your data. Your control.</title>
+<link rel="stylesheet" href="extension/theme.css"><link rel="stylesheet" href="site.css"></head>
+<body id="home">
+<header><a class="brand" href="#home">⛨ PRIVORA</a><nav><a href="#technology">Technology</a><a href="#demo">Live demo</a><a href="#research">Research</a><a href="#docs">Docs</a><a href="https://github.com/ank-codes1/Privora">GitHub ↗</a></nav><a class="btn" href="#install">Install extension</a></header>
+<main>
+<section class="hero grid"><div>
+<small>● &nbsp; PRIVACY-FIRST AI SECURITY</small>
+<h1>Your data.<br><em>Your control.</em></h1>
+<p>Catch personal details before you send a message to an AI chatbot. Review each finding and replace sensitive text right in your browser.</p>
+<div class="row"><a class="btn primary" href="#demo">Try interactive demo ↓</a><a class="btn" href="#technology">Explore technology</a></div></div>
+<div id="network"><svg viewBox="0 0 440 380" aria-label="Select a category to test the scanner" id="orbit">
+<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#243449"/></pattern>
+<radialGradient id="halo"><stop stop-color="#138c90" stop-opacity=".5"/><stop offset="1" stop-color="#080d18" stop-opacity="0"/></radialGradient></defs>
+<rect width="440" height="380" fill="url(#dots)"/><circle cx="220" cy="190" r="185" fill="url(#halo)"/>
+<g fill="none" stroke="#285567"><circle cx="220" cy="190" r="148"/><circle cx="220" cy="190" r="108" stroke-dasharray="3 7"/><circle cx="220" cy="190" r="78"/></g>
+<g id="nodes"></g>
+<path d="M220 133L267 151V186Q267 224 220 249Q173 224 173 186V151Z" fill="#103338" stroke="#5eead4" stroke-width="2"/>
+<path d="M200 186L215 201L242 174" stroke="#5eead4" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<center>Choose a node to scan a fictional example</center></div></section>
+<section id="demo"><small>01 / SENTINEL & SHIELD</small><h2>Check a draft</h2>
+<p>Use fictional details only. This demo runs locally. No message is sent to a chatbot.</p>
+<div class="grid"><div class="card"><label>Example <select id="example"></select></label><label>Draft<textarea id="draft" spellcheck="false" autocomplete="off"></textarea></label><div class="row"><button id="scan" class="primary">Analyze message</button><button id="clear">Clear</button></div></div>
+<div class="card"><div id="findings" aria-live="polite"></div><label>Replacement <select id="style"><option>Semantic</option><option>Full</option><option>Partial</option></select></label><pre id="safe"></pre><button id="copy">Copy sanitized text</button><p id="notice" role="status"></p></div></div></section>
+<section id="echo"><small>02 / ECHO</small><h2>What do three messages reveal?</h2><p>Play the conversation, then remove a detail to see how the assessment changes. The level is a rule-based estimate, not a probability of identification.</p>
+<div class="grid"><div><div id="messages"></div><button id="play">Replay conversation ↻</button></div><div class="card" id="graph"></div></div></section>
+<section id="technology"><small>03 / CONTEXT</small><h2>Inside the scanner</h2><div class="row" id="pipeline"></div><article id="explain" aria-live="polite"></article>
+<div class="grid" id="modules"></div></section>
+<section id="preview"><small>04 / INTELLIGENCE</small><h2>Inside the extension</h2><p>Interactive preview using the fictional email example. Your extension starts with zero activity.</p>
+<div class="row" id="tabs"></div><article id="previewPanel"></article></section>
+<section id="research"><small>05 / LABS</small><h2>How well does it work?</h2><p id="setup"></p><div class="grid" id="scores"></div>
+<article><label>Inspect detector <select id="method"><option>context</option><option>validated</option><option>regex</option></select></label><div id="metrics"></div></article>
+<h3>Cross-message warning test</h3><p id="compare"></p><p>Templates overlap with rule development. These results cannot establish real-world accuracy or browser latency.</p>
+<div class="row"><a href="research/report.md" download>Download technical report ↓</a><a href="research/results.json" download>Results JSON ↓</a><a href="https://github.com/ank-codes1/Privora/tree/5ef905a29a9ac939c32cc9a62fc9b60379116004/research">Reproduce the experiment ↗</a></div></section>
+<section id="docs"><small>06 / DOCUMENTATION</small><h2>What stays on your device?</h2>
+<details open><summary>Processing and retention</summary><p>Privora analyzes the text in supported chat composers. The extension stores preferences locally. Optional Echo keeps category counts in tab memory. Optional activity history keeps up to 80 event labels and times. Clear the session from the popup or reload the page. Clearing local data cannot retract messages.</p></details>
+<details><summary>Site access and limitations</summary><p>Content scripts run on ChatGPT, Claude, Gemini, Copilot and Perplexity. Active tab access supports the dashboard. Storage saves settings. Site controls pause analysis. Manage actual site permissions in Chrome. A website can read text while you type. Files, voice, hidden editors and custom send paths can bypass this guard. Rules can miss details or flag harmless text.</p></details>
+<details><summary>Modes and redaction</summary><p>Monitor warns without blocking. Protect pauses matching sends at your selected threshold. Strict pauses every detected category and requires editing or redaction. Partial masks can reveal suffixes. Always check the replacement and submit it yourself.</p></details>
+<article id="install"><h3>Install Privora · v0.1.1</h3><ol><li><a href="https://github.com/ank-codes1/Privora/archive/refs/heads/build/privora.zip">Download the repository ZIP</a> and extract it.</li><li>Visit <code>chrome://extensions</code> and enable Developer mode.</li><li>Choose Load unpacked and select the <b>extension</b> folder. Reload your chatbot tab.</li><li>Try a fictional draft and verify that a warning appears. Each platform adapter is experimental.</li></ol></article>
+</section></main><footer>PRIVORA · 0.1.1 &nbsp; / &nbsp; <a href="#home">Back to top ↑</a></footer>
+<script src="extension/engine.js"></script><script src="extension/graph.js"></script><script src="research/results.js"></script><script src="site.js"></script></body></html>
